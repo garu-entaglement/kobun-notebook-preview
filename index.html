@@ -417,7 +417,7 @@ const PG=(function growthEngine(){
  function monthNum(d){return Number(d.slice(0,4))*12+Number(d.slice(5,7))-1}
  function weekNum(d){return Math.floor((dayNum(d)+3)/7)}
  function periodSegments(t,date,period="day"){
-  const today=dayNum(date),startMonth=monthNum(date)-23,startDay=today-89,startWeek=weekNum(date)-51;
+  const today=dayNum(date),startMonth=monthNum(date)-11,startDay=today-6,startWeek=weekNum(date)-4;
   const source=t.segments?.length?t.segments:[{key:"current",rows:t.all||[],comparable:true}];
   return source.map(seg=>{
    const rows=(seg.rows||[]).filter(([d])=>dayNum(d)<=today&&(period==="month"?monthNum(d)>=startMonth:period==="week"?weekNum(d)>=startWeek:dayNum(d)>=startDay));
@@ -448,9 +448,9 @@ const PG=(function growthEngine(){
   return svg+'</svg><div class="growthLegend"><span><i style="background:var(--growth-progress,#bc8d3d)"></i>到達度</span><span><i style="background:var(--growth-acquired,#668dbb)"></i>習得率</span><span><i style="background:var(--growth-stage-5,#378b75)"></i>長期定着率</span></div><p class="growthNote">'+(period==="month"?"月別は各月の最終記録日の実測値です。":period==="week"?"週別は月曜始まりで各週の最終記録日の実測値です。":"日別は実際に記録した日のみを表示します。")+' 縦軸は表示データに合わせて調整します。旧構成の線は破線、記録のない日は補間しません。'+(segments.some(x=>x.live)?' 本日の白抜き点は現在の集計（未保存）です。':'')+'</p>'+historyTable(t,date,period);
  }
  function historyTable(t,date,period="day"){
-  const daily=period==="day",weekly=period==="week",today=dayNum(date),startMonth=monthNum(date)-23,startDay=today-89,visible=periodSegments(t,date,period),rows=[];
+  const daily=period==="day",weekly=period==="week",today=dayNum(date),startMonth=monthNum(date)-11,startDay=today-6,visible=periodSegments(t,date,period),rows=[];
   for(const seg of visible)if(seg.comparable&&!seg.live)for(const [d,row] of seg.rows)rows.push([d,"現行",row]);
-  const archive=(t.archive||[]).filter(r=>dayNum(r.date)<=today&&(daily?dayNum(r.date)>=startDay:weekly?weekNum(r.date)>=weekNum(date)-51:monthNum(r.date)>=startMonth)).sort((a,b)=>a.date.localeCompare(b.date));
+  const archive=(t.archive||[]).filter(r=>dayNum(r.date)<=today&&(daily?dayNum(r.date)>=startDay:weekly?weekNum(r.date)>=weekNum(date)-4:monthNum(r.date)>=startMonth)).sort((a,b)=>a.date.localeCompare(b.date));
   if(daily)for(const r of archive)rows.push([r.date,r.key.includes("@")?"旧 "+r.key.split("@")[1].slice(0,6):"旧形式",r.row]);
   else{const latest=new Map;for(const r of archive){const m=weekly?weekNum(r.date):r.date.slice(0,7),id=r.key+"|"+r.row[4]+"|"+r.row[5]+"|"+m,old=latest.get(id);if(!old||old.date<r.date)latest.set(id,r)}for(const r of latest.values())rows.push([r.date,r.key.includes("@")?"旧 "+r.key.split("@")[1].slice(0,6):"旧形式",r.row])}
   if(!rows.length)return "";rows.sort((a,b)=>b[0].localeCompare(a[0])||a[1].localeCompare(b[1]));
